@@ -78,7 +78,6 @@ public class PatientController {
                 HttpStatus.CREATED,
                 () -> {
                     Patient patient = patientMapper.toEntity(dto);
-                    // Викличте ваш метод створення з PatientService (наприклад, createPatient(user, patient) або createPatient(patient))
                     Patient saved = patientService.createPatient(user, patient);
                     return patientMapper.toDto(saved);
                 }
