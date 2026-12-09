@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>CloudWatch Metrics Dashboard — MedicineSystem/NotesService</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f8fafc; color: #1e293b; }
+    h1 { margin-bottom: 4px; }
+    .subtitle { color: #64748b; margin-bottom: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .kpi .label { font-size: 13px; color: #64748b; }
+    .kpi .val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .charts { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  </style>
+</head>
+<body>
+  <h1>Amazon CloudWatch Metrics — MedicineSystem/NotesService</h1>
+  <div class="subtitle">LocalStack Monitoring &amp; Alarm Analysis (Лабораторна робота №10)</div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="label">Усього оброблених запитів</div><div class="val">380</div></div>
+    <div class="kpi"><div class="label">Усього помилок (5xx)</div><div class="val" style="color:#dc2626">58</div></div>
+    <div class="kpi"><div class="label">Загальна частка помилок</div><div class="val" style="color:#d97706">15.26 %</div></div>
+    <div class="kpi"><div class="label">Середній час відповіді</div><div class="val" style="color:#2563eb">88.5 ms</div></div>
+  </div>
+
+  <div class="charts">
+    <div class="card"><h3>1. Кількість оброблених запитів за 1-хвилинний інтервал (RequestCount)</h3><canvas id="reqChart" height="90"></canvas></div>
+    <div class="card"><h3>2. Частка помилок за інтервал, % (ErrorRate vs Alarm Threshold)</h3><canvas id="errChart" height="90"></canvas></div>
+    <div class="card"><h3>3. Середній час відповіді, мс (ResponseLatency vs 250 ms Threshold)</h3><canvas id="latChart" height="90"></canvas></div>
+  </div>
+
+  <script>
+    const labels = ["15:12:03","15:13:03","15:14:03","15:18:03","15:19:03","15:20:03","15:21:03"];
+    new Chart(document.getElementById('reqChart'), {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'RequestCount (Sum)', data: [60, 70, 60, 60, 36, 34, 60], backgroundColor: '#3b82f6' }] }
+    });
+    new Chart(document.getElementById('errChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Error Rate (%)', data: [0, 0, 0, 0, 77.78, 88.24, 0], borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.15)', fill: true, tension: 0.25 }
+        ]
+      }
+    });
+    new Chart(document.getElementById('latChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Avg ResponseLatency (ms)', data: [35.63, 23.93, 24.70, 27.21, 363.92, 354.56, 25.77], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.25 },
+          { label: 'Alarm Threshold (250 ms)', data: labels.map(() => 250), borderColor: '#f59e0b', borderDash: [6, 6], pointRadius: 0 }
+        ]
+      }
+    });
+  </script>
+</body>
+</html>
