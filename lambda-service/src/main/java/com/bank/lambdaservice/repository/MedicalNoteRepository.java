@@ -38,10 +38,42 @@ public class MedicalNoteRepository {
         if (localstackHost != null && !localstackHost.isBlank()) {
             return "http://" + localstackHost + ":4566";
         }
-        return "http://host.docker.internal:4566";
+        return "http://localstack:4566";
+    }
+
+    public void ensureTableExists() {
+        try {
+            ListTablesResponse tables = dynamoDb.listTables();
+            if (!tables.tableNames().contains(tableName)) {
+                dynamoDb.createTable(CreateTableRequest.builder()
+                        .tableName(tableName)
+                        .attributeDefinitions(AttributeDefinition.builder()
+                                .attributeName("id")
+                                .attributeType(ScalarAttributeType.S)
+                                .build())
+                        .keySchema(KeySchemaElement.builder()
+                                .attributeName("id")
+                                .keyType(KeyType.HASH)
+                                .build())
+                        .billingMode(BillingMode.PAY_PER_REQUEST)
+                        .build());
+            }
+        } catch (ResourceInUseException ignored) {
+            // Таблицю вже створено іншим екземпляром паралельно
+        }
+    }
+
+    public boolean isHealthy() {
+        try {
+            dynamoDb.listTables();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public MedicalNote save(MedicalNote note) {
+        ensureTableExists();
         Map<String, AttributeValue> item = new HashMap<>();
         item.put("id", AttributeValue.fromS(note.getId()));
         item.put("patientId", AttributeValue.fromS(note.getPatientId() != null ? note.getPatientId() : ""));
@@ -58,6 +90,7 @@ public class MedicalNoteRepository {
     }
 
     public Optional<MedicalNote> findById(String id) {
+        ensureTableExists();
         GetItemResponse response = dynamoDb.getItem(GetItemRequest.builder()
                 .tableName(tableName)
                 .key(Map.of("id", AttributeValue.fromS(id)))
@@ -70,6 +103,7 @@ public class MedicalNoteRepository {
     }
 
     public List<MedicalNote> findAll() {
+        ensureTableExists();
         ScanResponse response = dynamoDb.scan(ScanRequest.builder()
                 .tableName(tableName)
                 .build());
@@ -82,6 +116,7 @@ public class MedicalNoteRepository {
     }
 
     public boolean deleteById(String id) {
+        ensureTableExists();
         DeleteItemResponse response = dynamoDb.deleteItem(DeleteItemRequest.builder()
                 .tableName(tableName)
                 .key(Map.of("id", AttributeValue.fromS(id)))
